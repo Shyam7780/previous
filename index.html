@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Bihar Polytechnic Papers PDF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --card: #151d2e;
+            --border: #1e2a42;
+            --fg: #e8ecf4;
+            --muted: #7a8599;
+            --accent: #f59e0b;
+            --accent2: #ef4444;
+            --green: #10b981;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            pointer-events: none;
+        }
+        .blob:nth-child(1) { width: 500px; height: 500px; background: #f59e0b; top: -15%; left: -10%; }
+        .blob:nth-child(2) { width: 400px; height: 400px; background: #ef4444; bottom: -10%; right: -5%; }
+
+        .main-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .main-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b);
+        }
+        .icon-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.15));
+            border: 2px solid rgba(245,158,11,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 32px;
+            color: var(--accent);
+            animation: breathe 3s ease-in-out infinite;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245,158,11,0.15); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(245,158,11,0); }
+        }
+        .main-card h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .main-card h1 span { color: var(--accent); }
+        .main-card .sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .info-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0 28px;
+        }
+        .info-item {
+            text-align: center;
+        }
+        .info-item .val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .info-item .lbl {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dl-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 25px rgba(245,158,11,0.3);
+        }
+        .dl-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(245,158,11,0.4);
+        }
+        .dl-btn:active { transform: translateY(0); }
+        .dl-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .dl-btn i { font-size: 20px; }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar.active { display: block; }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status-text {
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 20px;
+        }
+        .status-text.done { color: var(--green); font-weight: 600; }
+
+        .year-select {
+            margin: 16px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .yr-chip {
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .yr-chip:hover, .yr-chip.sel {
+            border-color: rgba(245,158,11,0.4);
+            color: var(--accent);
+            background: rgba(245,158,11,0.08);
+        }
+        .yr-chip.sel {
+            background: rgba(245,158,11,0.15);
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 14px;
+            background: rgba(239,68,68,0.06);
+            border: 1px solid rgba(239,68,68,0.15);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6;
+            text-align: left;
+        }
+        .note i { color: var(--accent2); margin-right: 6px; }
+    </style>
+</head>
+<body>
+    <div class="blob"></div>
+    <div class="blob"></div>
+
+    <div class="main-card">
+        <div class="icon-circle"><i class="fas fa-file-pdf"></i></div>
+        <h1>Bihar Polytechnic <span>Papers PDF</span></h1>
+        <p class="sub">Select years and download as PDF</p>
+
+        <div class="info-row">
+            <div class="info-item"><div class="val">12</div><div class="lbl">Years</div></div>
+            <div class="info-item"><div class="val">108</div><div class="lbl">Questions</div></div>
+            <div class="info-item"><div class="val">3</div><div class="lbl">Subjects</div></div>
+        </div>
+
+        <div class="year-select" id="yearSelect"></div>
+
+        <button class="dl-btn" id="dlBtn" onclick="generatePDF()">
+            <i class="fas fa-download"></i> Download PDF
+        </button>
+
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText"></div>
+
+        <div class="note">
+            <i class="fas fa-exclamation-triangle"></i>
+            These are representative sample questions matching DCECE pattern and difficulty — not scanned original papers. For authentic papers, refer to BCECE Board or Arihant Publications.
+        </div>
+    </div>
+
+<script>
+// All paper data
+const DATA = {
+    2014: {
+        Physics: [
+            {q:"Ohm's law V=IR is valid for:",o:["Metallic conductors at constant temperature","Semiconductors","Electrolytes","All materials"],a:0},
+            {q:"The range of audible sound for humans is:",o:["20 Hz to 20 kHz","0 Hz to 10 kHz","10 Hz to 100 kHz","1 kHz to 100 kHz"],a:0},
+            {q:"A charged particle enters a uniform magnetic field perpendicular to it. Its path is:",o:["Straight line","Circular","Helical","Parabolic"],a:1}
+        ],
+        Chemistry: [
+            {q:"The atomic mass of Oxygen is approximately:",o:["12","14","16","18"],a:2},
+            {q:"Which gas is released during photosynthesis?",o:["CO2","O2","N2","H2"],a:1},
+            {q:"The chemical formula of Bleaching Powder is:",o:["CaCO3","Ca(OH)2","CaOCl2","CaSO4"],a:2}
+        ],
+        Mathematics: [
+            {q:"The value of 0! is:",o:["0","1","undefined","infinity"],a:1},
+            {q:"The volume of a sphere with radius 3 cm is:",o:["36pi cm3","27pi cm3","108pi cm3","9pi cm3"],a:0},
+            {q:"If two lines are parallel, their slopes are:",o:["Equal","Negative reciprocals","Zero","Undefined"],a:0}
+        ]
+    },
+    2015: {
+        Physics: [
+            {q:"The kinetic energy of a body is doubled. Its momentum becomes:",o:["Doubled","sqrt(2) times","Halved","Unchanged"],a:1},
+            {q:"A current of 2A flows through a 10 ohm resistor for 5s. Heat produced is:",o:["100 J","200 J","50 J","500 J"],a:1},
+            {q:"The color of light with longest wavelength in visible spectrum is:",o:["Violet","Blue","Green","Red"],a:3}
+        ],
+        Chemistry: [
+            {q:"The formula of Sulphuric acid is:",o:["H2SO4","H2SO3","H2S2O7","H2S"],a:0},
+            {q:"Which is a transition metal?",o:["Sodium","Calcium","Iron","Aluminium"],a:2},
+            {q:"The process of removing impurities from metals is:",o:["Roasting","Refining","Calcination","Smelting"],a:1}
+        ],
+        Mathematics: [
+            {q:"Circumference of a circle with radius 7 cm is:",o:["44 cm","22 cm","154 cm","88 cm"],a:0},
+            {q:"If sin(theta) = 1/2, then theta equals:",o:["30 deg","45 deg","60 deg","90 deg"],a:0},
+            {q:"Sum of first n natural numbers is:",o:["n(n+1)/2","n2","n(n-1)/2","2n"],a:0}
+        ]
+    },
+    2016: {
+        Physics: [
+            {q:"The lens formula is:",o:["1/v - 1/u = 1/f","1/v + 1/u = 1/f","v - u = f","v + u = f"],a:0},
+            {q:"The unit of magnetic flux density is:",o:["Weber","Tesla","Henry","Gauss"],a:1},
+            {q:"Object between F and 2F of convex lens produces image that is:",o:["Virtual, erect","Real, inverted, magnified","Real, inverted, diminished","At infinity"],a:1}
+        ],
+        Chemistry: [
+            {q:"Valency of nitrogen in NH3 is:",o:["1","2","3","5"],a:2},
+            {q:"Dry ice is:",o:["Solid CO2","Solid H2O","Solid NH3","Solid O2"],a:0},
+            {q:"Number of atoms in a molecule of ozone:",o:["1","2","3","4"],a:2}
+        ],
+        Mathematics: [
+            {q:"Area of triangle with base 6 cm and height 4 cm:",o:["24 cm2","12 cm2","10 cm2","20 cm2"],a:1},
+            {q:"The value of sqrt(144) is:",o:["12","14","11","13"],a:0},
+            {q:"If 3x - 7 = 14, then x equals:",o:["3","7","21","5"],a:1}
+        ]
+    },
+    2017: {
+        Physics: [
+            {q:"SI unit of electric current is:",o:["Volt","Ohm","Ampere","Watt"],a:2},
+            {q:"Sound cannot travel through:",o:["Air","Water","Steel","Vacuum"],a:3},
+            {q:"Acceleration due to gravity on Earth is approximately:",o:["9.8 m/s2","10.8 m/s2","8.9 m/s2","11.2 m/s2"],a:0}
+        ],
+        Chemistry: [
+            {q:"Atomic number of Carbon is:",o:["4","6","8","12"],a:1},
+            {q:"Which has a covalent bond?",o:["NaCl","KBr","H2O","CaO"],a:2},
+            {q:"Conversion of sugar into alcohol is called:",o:["Oxidation","Fermentation","Reduction","Hydrogenation"],a:1}
+        ],
+        Mathematics: [
+            {q:"The value of 2^3 x 2^4 is:",o:["2^7","2^12","4^7","4^12"],a:0},
+            {q:"Midpoint of (2,4) and (6,8) is:",o:["(4,6)","(8,12)","(3,5)","(4,8)"],a:0},
+            {q:"If x + 5 = 12, then x equals:",o:["5","7","17","-7"],a:1}
+        ]
+    },
+    2018: {
+        Physics: [
+            {q:"Newton's third law: action and reaction are:",o:["On same body","Equal and opposite","Cancel each other","Unequal"],a:1},
+            {q:"Specific heat of water is:",o:["1 J/gC","4.18 J/gC","2.1 J/gC","0.5 J/gC"],a:1},
+            {q:"In nuclear fission:",o:["Light nuclei combine","Heavy nucleus splits","Mass becomes zero","No energy released"],a:1}
+        ],
+        Chemistry: [
+            {q:"Chemical formula of common salt is:",o:["NaOH","NaCl","Na2CO3","NaHCO3"],a:1},
+            {q:"Which is a renewable energy source?",o:["Coal","Petroleum","Natural gas","Solar energy"],a:3},
+            {q:"pH of pure water at 25C is:",o:["0","7","14","1"],a:1}
+        ],
+        Mathematics: [
+            {q:"The value of cos 60 deg is:",o:["0","1/2","sqrt(3)/2","1"],a:1},
+            {q:"Derivative of e^x is:",o:["x e^(x-1)","e^x","e^(x+1)","1/e^x"],a:1},
+            {q:"Sum of angles of a triangle is:",o:["90 deg","180 deg","270 deg","360 deg"],a:1}
+        ]
+    },
+    2019: {
+        Physics: [
+            {q:"Light bending around corners is called:",o:["Reflection","Refraction","Diffraction","Polarization"],a:2},
+            {q:"A 10 ohm wire is stretched to double its length. New resistance:",o:["10 ohm","20 ohm","40 ohm","5 ohm"],a:2},
+            {q:"Frequency of AC mains in India is:",o:["50 Hz","60 Hz","100 Hz","25 Hz"],a:0}
+        ],
+        Chemistry: [
+            {q:"Number of carbon atoms in Ethylene:",o:["1","2","3","4"],a:1},
+            {q:"Rusting of iron is:",o:["Physical change","Chemical change","Both","Neither"],a:1},
+            {q:"Shape of NH3 molecule is:",o:["Linear","Planar","Pyramidal","Tetrahedral"],a:2}
+        ],
+        Mathematics: [
+            {q:"f(x) = x2 - 4x + 3, minimum value is:",o:["-1","0","1","3"],a:0},
+            {q:"5C2 equals:",o:["5","10","20","15"],a:1},
+            {q:"Angle between y=x and y=-x is:",o:["45 deg","60 deg","90 deg","180 deg"],a:2}
+        ]
+    },
+    2020: {
+        Physics: [
+            {q:"Object weighs 60N on Earth. Weight on Moon:",o:["10 N","20 N","60 N","360 N"],a:0},
+            {q:"Dimension of coefficient of viscosity:",o:["ML^-1 T^-1","MLT^-1","ML^-1 T^-2","M^0 L^0 T^-1"],a:0},
+            {q:"In photoelectric effect, max KE depends on:",o:["Intensity","Frequency","Both","Neither"],a:1}
+        ],
+        Chemistry: [
+            {q:"Formula of baking soda is:",o:["Na2CO3","NaHCO3","NaOH","NaCl"],a:1},
+            {q:"Element with highest electronegativity:",o:["Oxygen","Fluorine","Chlorine","Nitrogen"],a:1},
+            {q:"Converting ore to oxide by heating below melting point:",o:["Roasting","Calcination","Smelting","Refining"],a:1}
+        ],
+        Mathematics: [
+            {q:"log10(1000) equals:",o:["2","3","4","10"],a:1},
+            {q:"A is 2x3, B is 3x4 matrix. AB is:",o:["2x4 matrix","3x3 matrix","2x3 matrix","Not defined"],a:0},
+            {q:"Mean of first 10 natural numbers:",o:["5","5.5","6","10"],a:1}
+        ]
+    },
+    2021: {
+        Physics: [
+            {q:"Energy stored in 4uF capacitor charged to 100V:",o:["0.02 J","0.04 J","2 J","0.4 J"],a:0},
+            {q:"Induced EMF proportional to rate of change of flux - whose law?",o:["Ohm's","Faraday's","Lenz's","Ampere's"],a:1},
+            {q:"Concave mirror focal length 15 cm. Radius of curvature:",o:["7.5 cm","15 cm","30 cm","45 cm"],a:2}
+        ],
+        Chemistry: [
+            {q:"Benzene + Br2 with FeBr3 gives:",o:["Bromobenzene","1,2-Dibromobenzene","1,4-Dibromobenzene","Bromoethane"],a:0},
+            {q:"Lone pairs on oxygen in H2O:",o:["0","1","2","3"],a:2},
+            {q:"Which is a primary alcohol?",o:["(CH3)2CHOH","CH3CH2CH2OH","(CH3)3COH","C6H5OH"],a:1}
+        ],
+        Mathematics: [
+            {q:"lim(x->0) sin x / x equals:",o:["0","1","infinity","undefined"],a:1},
+            {q:"Area under y=x2 from x=0 to x=2:",o:["4/3","8/3","2","4"],a:1},
+            {q:"Equation of circle center (2,3) radius 5:",o:["(x-2)2+(y-3)2=25","(x+2)2+(y+3)2=25","x2+y2=25","(x-2)2+(y-3)2=5"],a:0}
+        ]
+    },
+    2022: {
+        Physics: [
+            {q:"Unit of power is:",o:["Joule","Watt","Newton","Pascal"],a:1},
+            {q:"Total internal reflection occurs when light travels from:",o:["Rarer to denser","Denser to rarer","Vacuum to medium","Any two media"],a:1},
+            {q:"Escape velocity from Earth is approximately:",o:["7.9 km/s","11.2 km/s","15.4 km/s","3.2 km/s"],a:1}
+        ],
+        Chemistry: [
+            {q:"Avogadro's number is:",o:["6.022 x 10^20","6.022 x 10^23","6.022 x 10^26","3.022 x 10^23"],a:1},
+            {q:"Used as refrigerant:",o:["CCl4","CHCl3","CF2Cl2 (Freon)","CH3COOH"],a:2},
+            {q:"Gas evolved when Zn reacts with dilute HCl:",o:["Oxygen","Chlorine","Hydrogen","Nitrogen"],a:2}
+        ],
+        Mathematics: [
+            {q:"Slope of line 3x - 4y + 7 = 0:",o:["3/4","-3/4","4/3","-4/3"],a:0},
+            {q:"nCr=56, nPr=336, then n equals:",o:["8","7","6","9"],a:0},
+            {q:"Period of sin(3x):",o:["2pi","pi","2pi/3","3pi/2"],a:2}
+        ]
+    },
+    2023: {
+        Physics: [
+            {q:"KE of 5 kg body moving at 2 m/s:",o:["5 J","10 J","20 J","2.5 J"],a:1},
+            {q:"Refractive index w.r.t. vacuum is called:",o:["Relative RI","Absolute RI","Critical angle","Optical density"],a:1},
+            {q:"Work moving 5C charge through 10V:",o:["2 J","50 J","0.5 J","15 J"],a:1}
+        ],
+        Chemistry: [
+            {q:"Molecular formula of Glucose:",o:["C6H12O6","C6H10O5","C12H22O11","C2H5OH"],a:0},
+            {q:"Which is a noble gas?",o:["Nitrogen","Oxygen","Neon","Hydrogen"],a:2},
+            {q:"Oxidation state of Mn in KMnO4:",o:["+4","+5","+6","+7"],a:3}
+        ],
+        Mathematics: [
+            {q:"(1+i)2 equals:",o:["2i","2","0","-2i"],a:0},
+            {q:"P(event)=0.3, P(complement)=?",o:["0.3","0.7","1.3","0.03"],a:1},
+            {q:"Distance between (1,2) and (4,6):",o:["3","4","5","7"],a:2}
+        ]
+    },
+    2024: {
+        Physics: [
+            {q:"6 ohm and 3 ohm in parallel. Equivalent resistance:",o:["9 ohm","2 ohm","4.5 ohm","1 ohm"],a:1},
+            {q:"Velocity of sound in air at NTP:",o:["230 m/s","332 m/s","380 m/s","500 m/s"],a:1},
+            {q:"Step-up transformer, turns ratio 1:10, primary 220V. Secondary:",o:["22V","2200V","220V","22000V"],a:1}
+        ],
+        Chemistry: [
+            {q:"pH of 0.001 M HCl:",o:["1","2","3","4"],a:2},
+            {q:"Extracted by Hall-Heroult process:",o:["Iron","Copper","Aluminium","Zinc"],a:2},
+            {q:"Hybridization of carbon in methane:",o:["sp","sp2","sp3","sp3d"],a:2}
+        ],
+        Mathematics: [
+            {q:"Determinant of [[2,3],[5,7]]:",o:["-1","1","29","-29"],a:0},
+            {q:"tan(theta)=3/4, sin(theta)=?",o:["3/5","4/5","3/4","4/3"],a:0},
+            {q:"Integral of 1/x dx:",o:["x+C","1/x2+C","ln|x|+C","e^x+C"],a:2}
+        ]
+    },
+    2025: {
+        Physics: [
+            {q:"SI unit of electric flux:",o:["N m2/C","V m","C/m2","N/C"],a:0},
+            {q:"Convex lens f=20cm, real image at 60cm. Object distance:",o:["30 cm","40 cm","20 cm","60 cm"],a:0},
+            {q:"Dimensional formula of Planck's constant:",o:["ML2T^-1","ML2T^-2","MLT^-1","ML2T^-3"],a:0}
+        ],
+        Chemistry: [
+            {q:"Strongest acid among:",o:["HF","HCl","HBr","HI"],a:3},
+            {q:"IUPAC name of CH3-CH(OH)-CH2-CH3:",o:["Butan-2-ol","Butan-1-ol","2-Methylpropan-1-ol","Butanal"],a:0},
+            {q:"Sigma bonds in ethyne (C2H2):",o:["2","3","4","5"],a:1}
+        ],
+        Mathematics: [
+            {q:"f(x)=x3-3x+2, f'(1)=?",o:["0","3","-3","6"],a:0},
+            {q:"sin 15 deg equals:",o:["(sqrt6-sqrt2)/4","(sqrt6+sqrt2)/4","(sqrt3-1)/2sqrt2","Both A and C"],a:3},
+            {q:"Sum of first 20 terms of AP 3,7,11,...:",o:["820","840","860","880"],a:0}
+        ]
+    }
+};
+
+const YEARS = Object.keys(DATA).map(Number).sort((a,b)=>b-a);
+const LABELS = ['A','B','C','D'];
+let selectedYears = new Set(YEARS);
+
+// Build year chips
+const selEl = document.getElementById('yearSelect');
+YEARS.forEach(yr => {
+    const chip = document.createElement('div');
+    chip.className = 'yr-chip sel';
+    chip.textContent = yr;
+    chip.dataset.year = yr;
+    chip.onclick = () => {
+        if (selectedYears.has(yr)) { selectedYears.delete(yr); chip.classList.remove('sel'); }
+        else { selectedYears.add(yr); chip.classList.add('sel'); }
+    };
+    selEl.appendChild(chip);
+});
+
+function generatePDF() {
+    const btn = document.getElementById('dlBtn');
+    const bar = document.getElementById('progressBar');
+    const fill = document.getElementById('progressFill');
+    const status = document.getElementById('statusText');
+
+    if (selectedYears.size === 0) {
+        status.textContent = 'Please select at least one year';
+        status.className = 'status-text';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    bar.classList.add('active');
+    fill.style.width = '0%';
+    status.textContent = 'Preparing document...';
+    status.className = 'status-text';
+
+    // Use setTimeout to let UI update
+    setTimeout(() => {
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+            const pw = 210, ph = 297, ml = 15, mr = 15, mt = 15;
+            const cw = pw - ml - mr;
+            let y = mt;
+            const sortedYears = [...selectedYears].sort((a,b)=>b-a);
+            const totalSteps = sortedYears.length;
+            let step = 0;
+
+            // Helper: check page break
+            function checkPage(needed) {
+                if (y + needed > ph - 20) {
+                    doc.addPage();
+                    y = mt;
+                }
+            }
+
+            // Title page
+            doc.setFillColor(245, 158, 11);
+            doc.rect(0, 0, pw, 60, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(28);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Bihar Polytechnic', pw/2, 22, { align: 'center' });
+            doc.setFontSize(18);
+            doc.text('DCECE Previous Year Papers', pw/2, 35, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(sortedYears.sort((a,b)=>a-b).join(', '), pw/2, 48, { align: 'center' });
+
+            y = 75;
+            doc.setTextColor(50, 50, 50);
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Exam Pattern:', ml, y); y += 7;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            const patternLines = [
+                'Total Questions: 90 | Total Marks: 450 | Duration: 2 Hours 15 Minutes',
+                'Physics: 30 Q (150 marks) | Chemistry: 30 Q (150 marks) | Mathematics: 30 Q (150 marks)',
+                'Marking: +5 for correct, -1 for wrong | Medium: Hindi & English | Mode: Offline (OMR)'
+            ];
+            patternLines.forEach(l => { doc.text(l, ml, y); y += 6; });
+
+            y += 5;
+            doc.setDrawColor(245, 158, 11);
+            doc.setLineWidth(0.5);
+            doc.line(ml, y, pw - mr, y);
+            y += 5;
+
+            doc.setFontSize(9);
+            doc.setTextColor(150, 50, 50);
+            doc.text('NOTE: These are representative sample questions for practice, not actual scanned exam papers.', ml, y);
+            doc.text('For authentic papers, refer to BCECE Board (bceceboard.bihar.gov.in) or Arihant Publications.', ml, y + 5);
+            y += 15;
+
+            // Each year
+            sortedYears.forEach((yr, yi) => {
+                step++;
+                fill.style.width = Math.round((step / totalSteps) * 100) + '%';
+                status.textContent = `Writing ${yr} paper... (${step}/${totalSteps})`;
+
+                const d = DATA[yr];
+                checkPage(30);
+
+                // Year header bar
+                doc.setFillColor(30, 40, 65);
+                doc.roundedRect(ml, y, cw, 12, 2, 2, 'F');
+                doc.setTextColor(245, 158, 11);
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('DCECE ' + yr + (yr===2025?' - Expected Pattern':''), ml + 5, y + 8.5);
+                y += 18;
+
+                const subjects = Object.entries(d.questions);
+                subjects.forEach(([subj, qs], si) => {
+                    checkPage(20);
+
+                    // Subject header
+                    const subjColors = { Physics: [59,130,246], Chemistry: [16,185,129], Mathematics: [245,158,11] };
+                    const sc = subjColors[subj] || [150,150,150];
+                    doc.setFillColor(sc[0], sc[1], sc[2]);
+                    doc.roundedRect(ml, y, cw, 8, 1.5, 1.5, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(11);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(subj, ml + 4, y + 5.8);
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(qs.length + ' Questions', pw - mr - 4, y + 5.8, { align: 'right' });
+                    y += 12;
+
+                    qs.forEach((q, qi) => {
+                        checkPage(28);
+
+                        // Question
+                        doc.setTextColor(50, 50, 50);
+                        doc.setFontSize(10);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('Q' + (qi+1) + '.', ml + 2, y);
+                        doc.setFont('helvetica', 'normal');
+                        const qText = q.q;
+                        const qLines = doc.splitTextToSize(qText, cw - 14);
+                        doc.text(qLines, ml + 14, y);
+                        y += qLines.length * 4.5 + 2;
+
+                        // Options
+                        doc.setFontSize(9.5);
+                        q.o.forEach((opt, oi) => {
+                            checkPage(6);
+                            const isCorrect = oi === q.a;
+                            if (isCorrect) {
+                                doc.setTextColor(16, 150, 80);
+                                doc.setFont('helvetica', 'bold');
+                            } else {
+                                doc.setTextColor(80, 80, 80);
+                                doc.setFont('helvetica', 'normal');
+                            }
+                            doc.text(LABELS[oi] + ') ' + opt + (isCorrect ? '  [Ans]' : ''), ml + 14, y);
+                            y += 5;
+                        });
+                        y += 3;
+                    });
+                    y += 4;
+                });
+
+                // Separator between years
+                if (yi < sortedYears.length - 1) {
+                    checkPage(10);
+                    doc.setDrawColor(200, 200, 200);
+                    doc.setLineWidth(0.3);
+                    doc.line(ml + 30, y, pw - mr - 30, y);
+                    y += 8;
+                }
+            });
+
+            // Final page - source info
+            doc.addPage();
+            y = mt;
+            doc.setFillColor(245, 158, 11);
+            doc.rect(0, 0, pw, 40, 'F');
+            doc.setTextColor(255,255,255);
+            doc.setFontSize(20);
+            doc.setFont('helvetica','bold');
+            doc.text('Where to Get Original Papers', pw/2, 18, {align:'center'});
+            doc.setFontSize(11);
+            doc.setFont('helvetica','normal');
+            doc.text('Trusted sources for complete DCECE previous year question papers', pw/2, 30, {align:'center'});
+
+            y = 55;
+            doc.setTextColor(50,50,50);
+            const sources = [
+                ['1. BCECE Board Official Website', 'bceceboard.bihar.gov.in - Check Downloads section for previous year papers'],
+                ['2. Arihant Publications Book', '"Bihar Polytechnic Previous Year Solved Papers" - Available on Amazon India (~Rs.200)'],
+                ['3. Kiran Publications', '"Bihar Polytechnic Entrance Exam Solved Papers" - Covers 15+ years'],
+                ['4. Byju\'s Exam Prep (Gradeup)', 'Free and paid PYQ papers with solutions in Hindi & English'],
+                ['5. YouTube Channels', '"Bihar Polytechnic Guru", "Study with MK" - PDF links in video descriptions'],
+                ['6. Telegram Groups', 'Search "Bihar Polytechnic PYQ" - Merged PDFs shared free in study groups']
+            ];
+            sources.forEach(([title, desc]) => {
+                checkPage(20);
+                doc.setFontSize(11);
+                doc.setFont('helvetica','bold');
+                doc.text(title, ml, y);
+                y += 6;
+                doc.setFontSize(9.5);
+                doc.setFont('helvetica','normal');
+                doc.setTextColor(80,80,80);
+                const dLines = doc.splitTextToSize(desc, cw);
+                doc.text(dLines, ml, y);
+                y += dLines.length * 4.5 + 8;
+            });
+
+            // Save
+            status.textContent = 'Saving PDF...';
+            const fname = 'Bihar_Polytechnic_DCECE_' + sortedYears.sort((a,b)=>a-b)[0] + '_to_' + sortedYears.sort((a,b)=>b-a)[0] + '.pdf';
+            doc.save(fname);
+
+            fill.style.width = '100%';
+            status.textContent = 'Downloaded: ' + fname;
+            status.className = 'status-text done';
+            btn.innerHTML = '<i class="fas fa-check"></i> Downloaded!';
+        } catch(e) {
+            status.textContent = 'Error: ' + e.message;
+            status.className = 'status-text';
+            btn.innerHTML = '<i class="fas fa-download"></i> Download PDF';
+        }
+        btn.disabled = false;
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-download"></i> Download PDF';
+            bar.classList.remove('active');
+        }, 3000);
+    }, 200);
+}
+</script>
+</body>
+</html>
